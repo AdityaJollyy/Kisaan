@@ -1,227 +1,198 @@
 # Kisaan 🌾
 
-**Kisaan** is a comprehensive agricultural marketplace platform that connects farmers directly with consumers, eliminating middlemen and empowering local agriculture. Built with modern technologies and AI-powered features, it provides a complete ecosystem for sustainable farm-to-table commerce.
+A farm-to-table marketplace where farmers sell straight to consumers, with a voice-first AI assistant and an interface in 13 Indian languages.
 
----
+**Live demo:** [kisaan.vercel.app](https://kisaan.vercel.app)
 
-## 🎯 Vision
+## Why
 
-Transforming agriculture by creating a direct bridge between farmers and consumers, fostering trust, transparency, and sustainable farming practices while ensuring fair prices for both parties.
+Small farmers usually sell through middlemen and rarely have tools built for them. Kisaan lets a farmer list produce, take orders and chat with buyers in their own language, and lets them run their stock by simply talking to the app. Buyers get a direct line to verified local farmers.
 
----
+## Features
 
-## 🚀 Core Features
+### For consumers
 
-### 🌱 **Smart Marketplace**
+- Browse products and farmers. Search products by name, filter by category, and sort by newest or price.
+- See each farmer's profile, farm description, farming practices, business hours and verified badge.
+- Add items to a cart (kept in the browser) and check out with **pickup** or **delivery**. Payment is cash.
+- Track and cancel orders. Delivery addresses are saved for next time.
+- Message farmers, with a **Translate** button on chat messages and voice input for typing.
 
-- **Multi-role System** — Farmers, Consumers, and Admins with specialized dashboards
-- **Product Management** — Complete CRUD operations with image upload, categorization, and inventory tracking
-- **Advanced Search & Filtering** — Search by category, location, farmer, price range, and organic options
-- **Order Management** — Full order lifecycle from placement to delivery/pickup completion
-- **Review & Rating System** — Trust-building through consumer feedback
+### For farmers
 
-### 🤖 **AI-Powered Intelligence**
+- **Product management.** Add, edit and remove products with up to 5 photos each (stored on Cloudinary), price, unit, stock, organic flag, harvest date, available-until date and pickup or delivery options.
+- **Orders.** Accept or reject new orders and confirm the delivery date. Stock is taken off when you accept an order and put back if it is rejected or cancelled.
+- **Business hours.** Set opening hours per day of the week for pickups.
+- **Farm profile.** Farm name, description, location, farming practices, social links and farm photos.
+- **Verification.** Enter your mobile number and the last 4 digits of your Aadhaar. The app matches them against a mock government dataset, then sends a one-time code by SMS through Twilio Verify. Once confirmed, your profile shows a verified badge. Manual review requests are also supported.
+- **AI assistant (Google Gemini 2.0 Flash).**
+  - Ask farming questions by voice or text and hear the answer read back.
+  - Check stock by voice, for example "how much tomato do I have?".
+  - Update stock by voice, for example "add 20 kg potatoes" or "tomato 50 kilo kar do". It understands increase, decrease and set, number words in Hindi and Hinglish, and asks which product you mean when a name matches more than one.
+  - Replies come back in your chosen language.
+  - Speech recognition and speech output run in the browser through the Web Speech API, with adjustable voice settings.
 
-- **Multilingual AI Assistant** — Google Gemini-powered farming advice in 11+ Indian languages
-- **Smart Inventory Management** — AI-driven stock tracking and automated inventory updates
-- **Voice Integration** — Complete speech-to-text and text-to-speech in multiple languages
-- **Intelligent Query Processing** — Natural language understanding for farming queries and commands
-- **Contextual Responses** — AI provides tailored advice based on farmer's location and crops
+### For admins
 
-### 🗣️ **Advanced Communication**
+- Dashboard with order and farmer verification stats.
+- Manage users, product categories and all orders.
 
-- **Real-time Messaging** — Direct farmer-consumer communication with message history
-- **Voice Features** — Voice input/output with customizable settings and language-specific synthesis
-- **Multilingual Support** — 11+ Indian languages with automatic translation
-- **Notification System** — Real-time updates for orders, messages, verification status, and system events
+### Across the app
 
-### 🚚 **Flexible Fulfillment**
+- **13 languages:** English, Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese and Urdu. A language picker opens on first visit, and the choice is saved to your account.
+- **Location detection.** The browser's location is turned into an address through OpenStreetMap's Nominatim service, called from the API.
+- **Notifications** for order events, shown in a bell menu.
+- **Roles.** Consumer, farmer and admin, each with protected routes.
 
-- **Dual Delivery Options** — Pickup and delivery with configurable schedules and pricing
-- **Business Hours Management** — Farmers can set custom pickup hours or use standard business hours
-- **GPS Location Services** — Precise location detection for accurate deliveries and farmer discovery
-- **Smart Scheduling** — Time-slot based pickup system with availability validation
-- **Delivery Zones** — Geographic area management for delivery services
+## Tech stack
 
-### 🔐 **Security & Verification**
+| Area | Tools |
+| --- | --- |
+| Client | React 18, Vite 6, Redux Toolkit, React Router 7, Tailwind CSS 3, i18next, React Toastify, React Icons |
+| API | Node.js, Express 5, Mongoose 8 |
+| Database | MongoDB |
+| Auth | JWT bearer tokens, bcrypt password hashing |
+| AI | Google Gemini (`@google/generative-ai`) for answers, intent detection, stock parsing and translation |
+| Voice | Web Speech API (speech recognition and synthesis) in the browser |
+| Media | Cloudinary with `multer-storage-cloudinary` |
+| SMS | Twilio Verify |
+| Maps | OpenStreetMap Nominatim reverse geocoding |
+| Hosting | Vercel (client and API as separate projects) |
 
-- **OTP-based Authentication** — Twilio-powered SMS verification for secure login
-- **Farmer Verification** — Government data integration with mock system for authenticity
-- **JWT Security** — Secure token-based authentication with role-based access control
-- **Verified Badges** — Trust indicators for verified farmers and authentic products
+## Architecture
 
-### 🌍 **Location Intelligence**
+```mermaid
+flowchart LR
+    B[React client] -->|/api, JWT| A[Express API]
+    A --> DB[(MongoDB)]
+    A --> G[Google Gemini]
+    A --> CL[Cloudinary]
+    A --> T[Twilio Verify]
+    A --> N[Nominatim]
+    B -.->|speech in and out| W[Web Speech API]
+```
 
-- **GPS Integration** — Automatic location detection with high accuracy
-- **Address Geocoding** — Convert coordinates to human-readable addresses
-- **Regional Optimization** — Optimized for Indian locations and addressing systems
-- **Delivery Zone Management** — Smart delivery area calculations and farmer proximity
+In development, Vite proxies `/api` to `http://localhost:5000`. In production, `client/vercel.json` rewrites `/api/*` to the deployed API.
 
-### 📱 **User Experience**
+### How the AI assistant handles a request
 
-- **Responsive Design** — Mobile-first approach with Tailwind CSS for all screen sizes
-- **Progressive Features** — Voice controls, offline capabilities, and accessibility features
-- **Real-time Updates** — Live notifications, order status updates, and inventory changes
-- **Intuitive Navigation** — Role-based interfaces optimized for different user types
+1. The farmer speaks or types. The browser turns speech into text.
+2. The API asks Gemini to classify the request as a **stock question**, a **stock update** or a **farming question**, with a keyword check as a fallback.
+3. Stock questions read the farmer's products. Stock updates are parsed into product, action and amount, then saved. Farming questions get a short Gemini answer.
+4. The reply is translated into the farmer's language and read aloud in the browser.
 
----
+### API overview
 
-## 🛠️ Technology Stack
+| Base route | What it covers |
+| --- | --- |
+| `/api/auth` | Register, log in with email or phone and password, current user |
+| `/api/users` | Farmer list and profiles, own profile, business hours, language, saved addresses, admin user list |
+| `/api/products` | Public listing and details, farmer create, update and delete, "my products" |
+| `/api/orders` | Place, list, cancel, update status, finalize delivery, admin view |
+| `/api/messages` | Send, conversations, one conversation, mark read |
+| `/api/categories` | List, admin create, update and delete |
+| `/api/ai` | Ask, supported languages, sample questions, speech helpers |
+| `/api/translate` | Translate text between the 13 languages |
+| `/api/notifications` | List, mark read |
+| `/api/upload` | Product, profile and farm images |
+| `/api/location` | Reverse geocoding |
+| `/api/verification` | Start verification, verify or resend the code, status, manual review, admin stats |
+| `/api/reviews` | Ratings from 1 to 5, one per order (API only, no review screen in the client yet) |
 
-### **Frontend**
-
-- **React 18** with hooks, Redux Toolkit for state management
-- **Vite** for fast development and optimized builds
-- **Tailwind CSS** for responsive and modern styling
-- **React Router** for navigation and protected routes
-- **i18next** for internationalization across 13+ languages
-- **Web Speech API** for voice recognition and synthesis
-
-### **Backend**
-
-- **Node.js** with Express.js framework
-- **MongoDB** with Mongoose ODM for data modeling
-- **JWT** for authentication and session management
-- **Cloudinary** for image storage and optimization
-- **Twilio** for SMS and OTP services
-
-### **AI & Voice Technologies**
-
-- **Google Gemini AI** for intelligent farming assistance and natural language processing
-- **Text-to-Speech & Speech-to-Text** with multi-language support
-- **Smart Response Generation** for contextual AI conversations
-
-### **Infrastructure & Deployment**
-
-- **Vercel** for seamless deployment and hosting
-- **RESTful API** architecture with comprehensive error handling
-- **Environment-based Configuration** for secure production deployments
-
----
-
-## 🌐 Supported Languages
-
-Kisaan supports **13+ Indian languages** with full localization:
-
-- **English** (en) - Primary language
-- **Hindi** (hi) - हिंदी
-- **Bengali** (bn) - বাংলা
-- **Telugu** (te) - తెలుగు
-- **Marathi** (mr) - मराठी
-- **Tamil** (ta) - தமிழ்
-- **Gujarati** (gu) - ગુજરાતી
-- **Kannada** (kn) - ಕನ್ನಡ
-- **Malayalam** (ml) - മലയാളം
-- **Punjabi** (pa) - ਪੰਜਾਬੀ
-- **Odia** (or) - ଓଡ଼ିଆ
-- **Assamese** (as) - অসমীয়া
-- **Urdu** (ur) - اردو
-
----
-
-## �️ Project Structure
+## Project structure
 
 ```
 Kisaan/
-├── api/                           # Backend API Server
-│   ├── controllers/              # Business logic and API handlers
-│   ├── models/                   # Database schemas and models
-│   ├── routes/                   # API route definitions
-│   ├── utils/                    # Helper functions and middleware
-│   └── index.js                  # Server entry point
-├── client/                       # Frontend React Application
-│   ├── src/
-│   │   ├── components/           # Reusable UI components
-│   │   ├── pages/               # Application pages and views
-│   │   ├── redux/               # State management (Redux Toolkit)
-│   │   ├── hooks/               # Custom React hooks
-│   │   ├── utils/               # Helper utilities and services
-│   │   └── i18n/                # Internationalization files
-│   └── package.json
-├── docs/                         # Documentation and setup guides
-└── README.md                     # Project overview and introduction
+├── api/
+│   ├── controllers/      # auth, users, products, orders, messages, AI, verification, ...
+│   ├── db/               # MongoDB connection
+│   ├── models/           # User, FarmerProfile, Product, Order, Review, Message, Notification, OTP, ...
+│   ├── routes/
+│   ├── utils/            # JWT middleware, Cloudinary upload, Twilio service
+│   ├── seedMockData.js   # Loads mock government records used for farmer verification
+│   └── index.js
+├── client/
+│   └── src/
+│       ├── components/   # Navbar, cards, language picker, location detector, notification bell, ...
+│       ├── hooks/
+│       ├── i18n/         # i18next setup and 13 translation files
+│       ├── pages/        # Public, consumer, farmer/ and admin/ pages
+│       ├── redux/        # Store and slices
+│       └── utils/
+└── docs/                 # Setup, MongoDB, Twilio and mock data guides
 ```
 
----
+## Run it locally
 
-## 🚀 Getting Started
+You need Node.js 18 or newer, MongoDB (local or Atlas), a Google Gemini API key, a Cloudinary account and, for farmer verification, a Twilio account with a Verify service.
 
-### Prerequisites
+**1. Get the code**
 
-- Node.js (v16+)
-- MongoDB (local or Atlas)
-- Git (optional)
+```bash
+git clone https://github.com/AdityaJollyy/Kisaan.git
+cd Kisaan
+```
 
-### Quick Setup
+**2. Start the API**
 
-Before setting up the project, please read the following documentation files:
+```bash
+cd api
+npm install
+cp .env.example .env      # then fill in the values
+node seedMockData.js      # optional: loads mock government records for testing verification
+npm run dev               # http://localhost:5000
+```
 
-📋 **Required Reading:**
+**3. Start the client** (in a second terminal)
 
-1. **[Setup Instructions](./docs/setup-instructions.md)** - Complete installation and configuration guide
-2. **[MongoDB Setup](./docs/mongodb-setup-instructions.md)** - Database configuration and mock data seeding
-3. **[Twilio Setup Guide](./docs/twilio-setup-guide.md)** - SMS and OTP service configuration
-4. **[Mock Government Data](./docs/mock-government-data.md)** - Farmer verification testing guide
+```bash
+cd client
+npm install
+cp .env.example .env
+npm run dev               # http://localhost:5173
+```
 
-### Key Configuration Notes
+More detail is in [`docs/setup-instructions.md`](docs/setup-instructions.md), [`docs/mongodb-setup-instructions.md`](docs/mongodb-setup-instructions.md), [`docs/twilio-setup-guide.md`](docs/twilio-setup-guide.md) and [`docs/mock-government-data.md`](docs/mock-government-data.md).
 
-- **Twilio Testing**: Replace one mock data entry with your phone number to test SMS functionality
-- **Database**: Can use local MongoDB or MongoDB Atlas (recommended)
-- **AI Features**: Requires Google Gemini API key for full AI assistant functionality
-- **Image Upload**: Requires Cloudinary configuration for product image storage
+### Environment variables
 
----
+**API (`api/.env`)**
 
-## 🎯 Key Use Cases
+| Name | What it is |
+| --- | --- |
+| `PORT` | API port, `5000` by default |
+| `NODE_ENV` | `development` or `production` |
+| `MONGO_URI` | MongoDB connection string |
+| `JWT_SECRET` | Secret used to sign login tokens |
+| `JWT_EXPIRE` | How long a login token lasts, for example `30d` |
+| `GEMINI_API_KEY` | Google Gemini API key for the assistant and translation |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+| `TWILIO_ACCOUNT_SID` | Twilio account SID |
+| `TWILIO_AUTH_TOKEN` | Twilio auth token |
+| `TWILIO_VERIFY_SERVICE_SID` | SID of your Twilio Verify service |
+| `TWILIO_PHONE_NUMBER` | Twilio phone number |
 
-### For Farmers
+**Client (`client/.env`)**
 
-- **Verification & Trust Building** - Get verified through government data integration
-- **Product Management** - List products with detailed descriptions, pricing, and fulfillment options
-- **Order Processing** - Manage incoming orders with flexible delivery/pickup scheduling
-- **AI-Powered Assistance** - Get farming advice, manage inventory through voice commands
-- **Customer Communication** - Direct messaging with consumers for better service
+| Name | What it is |
+| --- | --- |
+| `VITE_API_URL` | URL of the API, `http://localhost:5000` in development |
 
-### For Consumers
+### Scripts
 
-- **Local Discovery** - Find verified farmers and fresh produce in your area
-- **Smart Shopping** - Advanced search, filtering, and comparison features
-- **Flexible Fulfillment** - Choose between pickup and delivery based on preference
-- **Trust & Transparency** - Verified farmer badges, reviews, and direct communication
-- **Multi-language Support** - Shop in your preferred Indian language
+| Where | Command | What it does |
+| --- | --- | --- |
+| `api` | `npm run dev` | API with nodemon |
+| `api` | `npm start` | API with node |
+| `client` | `npm run dev` | Vite dev server |
+| `client` | `npm run build` | Production build |
+| `client` | `npm run preview` | Preview the production build |
+| `client` | `npm run lint` | Run ESLint |
 
-### For Platform Administrators
+## Contact
 
-- **User Management** - Oversee farmer verification and user activities
-- **Content Moderation** - Manage products, categories, and platform quality
-- **Analytics & Insights** - Monitor platform performance and user engagement
-- **System Configuration** - Manage notifications, categories, and platform settings
-
----
-
-## 🤝 Contributing
-
-We welcome contributions to improve the Kisaan platform! Whether it's bug fixes, feature enhancements, or documentation improvements, your contributions are valuable.
-
-### How to Contribute
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
----
-
-## 📧 Contact
-
-For questions, feedback, or collaboration opportunities:
-
-**Email:** [adityajolly16@gmail.com](mailto:adityajolly16@gmail.com)
-
-**GitHub:** [AdityaJollyy](https://github.com/AdityaJollyy)
-
----
-
-> **Built with ❤️ for Indian Agriculture**  
-> _Empowering farmers, connecting communities, and promoting sustainable agriculture through technology_
+**Aditya Jolly**
+Email: [adityajolly16@gmail.com](mailto:adityajolly16@gmail.com)
+GitHub: [AdityaJollyy](https://github.com/AdityaJollyy)
